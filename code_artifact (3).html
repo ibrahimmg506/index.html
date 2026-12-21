@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>رواق السكون | منصة الروايات والمقاطع (Google Drive)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Tajawal & Amiri -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            950: '#0a111a',
+                            900: '#101a28',
+                            800: '#162230',
+                            700: '#213347',
+                            600: '#2e4661',
+                        },
+                        gold: {
+                            300: '#e8d09e',
+                            400: '#d4b270',
+                            500: '#c49d56',
+                            600: '#a37e3c',
+                        },
+                        cream: {
+                            50: '#fcfaf5',
+                            100: '#f5efe3',
+                            200: '#e6dcc9',
+                            300: '#cfc1a8',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                        serif: ['Amiri', 'serif'],
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        body {
+            background-color: #0a111a;
+            color: #fcfaf5;
+            font-family: 'Tajawal', sans-serif;
+            overflow-x: hidden;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #101a28;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c49d56;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #d4b270;
+        }
+
+        .hero-surface {
+            background:
+                radial-gradient(circle at 18% 20%, rgba(196, 157, 86, 0.16) 0%, transparent 45%),
+                radial-gradient(circle at 82% 78%, rgba(33, 51, 71, 0.65) 0%, transparent 52%),
+                linear-gradient(180deg, #0a111a 0%, #101a28 100%);
+        }
+
+        .card-surface {
+            background: rgba(22, 34, 48, 0.84);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(196, 157, 86, 0.2);
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .card-surface:hover {
+            transform: translateY(-4px);
+            border-color: rgba(212, 178, 112, 0.55);
+            box-shadow: 0 16px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        .reader-paper {
+            background-color: #fcfaf5;
+            color: #26221e;
+            font-family: 'Amiri', serif;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up {
+            animation: fadeUp 0.28s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-40 bg-navy-950/90 backdrop-blur-md border-b border-gold-500/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3">
+            <!-- Brand -->
+            <button type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" class="flex items-center gap-3 text-right">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center text-navy-950 shadow-lg shadow-gold-500/20 shrink-0">
+                    <i class="fa-solid fa-feather-pointed text-xl"></i>
+                </div>
+                <div>
+                    <span class="block text-base sm:text-xl font-extrabold text-cream-50 leading-tight">رواق السكون</span>
+                    <span class="hidden sm:block text-xs text-gold-300/80">مكتبة الروايات والمقاطع عبر Google Drive</span>
+                </div>
+            </button>
+
+            <!-- Admin Controls -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <span id="admin-badge" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-medium">
+                    <i class="fa-solid fa-unlock-keyhole"></i>
+                    <span class="hidden md:inline">وضع المشرف مفعل</span>
+                </span>
+
+                <button id="logout-btn" type="button" onclick="logoutAdmin()" class="hidden px-3 py-2.5 rounded-xl bg-navy-800 hover:bg-red-950/70 border border-navy-600 hover:border-red-400/40 text-cream-200 hover:text-red-200 text-xs sm:text-sm transition items-center gap-1.5">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span class="hidden sm:inline">خروج</span>
+                </button>
+
+                <button id="add-content-btn" type="button" onclick="handleAddClick()" class="px-4 sm:px-5 py-2.5 rounded-xl bg-gradient-to-r from-gold-500 to-gold-400 hover:from-gold-400 hover:to-gold-300 text-navy-950 font-bold text-xs sm:text-sm shadow-lg shadow-gold-500/20 transition flex items-center gap-2">
+                    <i id="add-btn-icon" class="fa-solid fa-lock"></i>
+                    <span>إضافة محتوى</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero-surface border-b border-gold-500/15 py-12 sm:py-16 px-4">
+        <div class="max-w-4xl mx-auto text-center">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-navy-800/85 border border-gold-500/25 text-gold-300 text-xs mb-5">
+                <i class="fa-brands fa-google-drive"></i>
+                <span>قراءة واستماع مباشر داخل الموقع من ملفات Google Drive</span>
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-extrabold text-cream-50 mb-4 leading-tight">
+                حين توقفت عن الالتفات
+            </h1>
+            <p class="text-cream-200/80 text-sm sm:text-lg max-w-2xl mx-auto leading-relaxed mb-8">
+                تصفّح الروايات والمقاطع المرفوعة على قوقل درايف دون مغادرة الصفحة، أو أضف أعمالك الجديدة برمز المشرف السري وشارك النسخة الاحتياطية مع أجهزتك.
+            </p>
+
+            <!-- Search -->
+            <div class="max-w-xl mx-auto relative">
+                <i class="fa-solid fa-magnifying-glass absolute right-4 top-1/2 -translate-y-1/2 text-gold-400"></i>
+                <input
+                    id="search-input"
+                    type="text"
+                    oninput="renderCatalog()"
+                    placeholder="ابحث عن رواية، مقطع، أو اسم كاتب/راوٍ..."
+                    class="w-full pr-12 pl-4 py-3.5 rounded-2xl bg-navy-800/95 border border-gold-500/25 text-cream-50 placeholder-cream-300/50 focus:outline-none focus:border-gold-400 focus:ring-2 focus:ring-gold-400/20 text-sm sm:text-base transition"
+                >
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Catalog -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-9 sm:py-12">
+        <!-- Filter Bar -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+            <div class="flex items-center gap-2 overflow-x-auto pb-1">
+                <button type="button" data-filter="all" onclick="setFilter('all')" class="filter-btn px-5 py-2.5 rounded-xl text-sm font-bold bg-gold-500 text-navy-950 shadow-md transition shrink-0">
+                    الكل
+                </button>
+                <button type="button" data-filter="novel" onclick="setFilter('novel')" class="filter-btn px-5 py-2.5 rounded-xl text-sm font-medium bg-navy-800 text-cream-200 border border-navy-600 hover:border-gold-500/40 transition shrink-0">
+                    <i class="fa-solid fa-book-open ml-1.5 text-gold-400"></i> روايات
+                </button>
+                <button type="button" data-filter="media" onclick="setFilter('media')" class="filter-btn px-5 py-2.5 rounded-xl text-sm font-medium bg-navy-800 text-cream-200 border border-navy-600 hover:border-gold-500/40 transition shrink-0">
+                    <i class="fa-solid fa-circle-play ml-1.5 text-gold-400"></i> مقاطع
+                </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-cream-300/80">
+                <span id="catalog-count" class="flex items-center gap-1.5">
+                    <i class="fa-solid fa-layer-group text-gold-400"></i>
+                    <span>0 عناصر</span>
+                </span>
+                <button type="button" onclick="resetDemoCatalog()" class="px-3 py-1.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-navy-600 text-xs text-cream-200 transition">
+                    <i class="fa-solid fa-rotate-left ml-1 text-gold-400"></i> استعادة الافتراضي
+                </button>
+            </div>
+        </div>
+
+        <!-- Grid -->
+        <div id="catalog-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="hidden text-center py-20 px-4">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-navy-800 border border-gold-500/20 flex items-center justify-center text-gold-400 text-2xl">
+                <i class="fa-regular fa-folder-open"></i>
+            </div>
+            <h2 class="text-xl font-bold text-cream-50 mb-2">لا توجد عناصر مطابقة</h2>
+            <p class="text-sm text-cream-300/70">جرّب كلمة بحث أخرى أو بدّل التصنيف.</p>
+        </div>
+
+        <!-- Drive Sharing Tip Box -->
+        <section class="mt-12 rounded-3xl bg-navy-900/90 border border-gold-500/25 p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="flex items-start gap-3.5">
+                <div class="w-11 h-11 rounded-2xl bg-gold-500/15 border border-gold-500/30 flex items-center justify-center text-gold-400 shrink-0 mt-0.5">
+                    <i class="fa-brands fa-google-drive text-xl"></i>
+                </div>
+                <div>
+                    <h2 class="text-sm sm:text-base font-bold text-cream-50 mb-1">معلومة سريعة لمشاركة ملفات Google Drive</h2>
+                    <p class="text-xs sm:text-sm text-cream-200/75 leading-relaxed">
+                        حتى يقرأ الزوار الروايات ويستمعوا للمقاطع داخل الموقع دون طلب صلاحية، اجعل إعداد المشاركة في Drive:
+                        <strong class="text-gold-300">«أي شخص لديه الرابط يمكنه العرض» (Anyone with the link can view)</strong>.
+                    </p>
+                </div>
+            </div>
+            <button type="button" onclick="handleAddClick()" class="px-4 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-gold-500/30 text-gold-300 text-xs font-bold shrink-0 transition">
+                <i class="fa-solid fa-key ml-1.5"></i> إدارة القائمة
+            </button>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-navy-950 border-t border-gold-500/15 py-6 px-4 text-center text-xs text-cream-300/60">
+        <p>رواق السكون — منصة عرض الروايات والمقاطع المخزنة في Google Drive مع حفظ محلي ونسخ احتياطي JSON.</p>
+    </footer>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed bottom-5 left-5 right-5 sm:right-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Modal 1: Admin PIN Gate -->
+    <div id="pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="w-full max-w-md bg-navy-900 border border-gold-500/30 rounded-3xl p-6 sm:p-8 shadow-2xl animate-fade-up">
+            <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gold-500/15 border border-gold-500/30 flex items-center justify-center text-gold-400">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold text-cream-50">رمز المشرف</h2>
+                        <p class="text-xs text-cream-300/70">أدخل الرمز لفتح إضافة المحتوى والحذف</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModal('pin-modal')" class="w-9 h-9 rounded-xl bg-navy-800 hover:bg-navy-700 text-cream-300 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form onsubmit="verifyPin(event)" class="space-y-4">
+                <div>
+                    <label for="pin-input" class="block text-xs text-cream-200 mb-2">الرمز السري</label>
+                    <input
+                        id="pin-input"
+                        type="password"
+                        inputmode="numeric"
+                        required
+                        placeholder="••••"
+                        class="w-full px-4 py-3.5 rounded-xl bg-navy-800 border border-navy-600 focus:border-gold-400 focus:ring-2 focus:ring-gold-400/20 text-center text-2xl tracking-[0.45em] text-gold-300 focus:outline-none"
+                    >
+                    <p id="pin-error" class="hidden mt-2 text-xs text-red-400 flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <span>الرمز السري غير صحيح.</span>
+                    </p>
+                </div>
+                <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-gold-500 to-gold-400 hover:from-gold-400 hover:to-gold-300 text-navy-950 font-bold transition shadow-lg">
+                    فتح لوحة المشرف
+                </button>
+            </form>
+            <p class="mt-4 text-center text-[11px] text-cream-300/55">
+                الرمز الافتراضي: <span class="font-mono text-gold-300">1234</span> (يمكن تغييره من الإعدادات)
+            </p>
+        </div>
+    </div>
+
+    <!-- Modal 2: Admin Panel (Add Content / PIN Settings / Backup JSON) -->
+    <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="w-full max-w-2xl bg-navy-900 border border-gold-500/30 rounded-3xl p-6 sm:p-8 shadow-2xl my-8 animate-fade-up max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-6 pb-4 border-b border-navy-700">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gold-500/15 border border-gold-500/30 flex items-center justify-center text-gold-400">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold text-cream-50">إدارة المحتوى والنسخ الاحتياطي</h2>
+                        <p class="text-xs text-cream-300/70">أضف رواية أو مقطعاً عبر رابط Google Drive</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModal('admin-modal')" class="w-9 h-9 rounded-xl bg-navy-800 hover:bg-navy-700 text-cream-300 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Admin Tabs -->
+            <div class="grid grid-cols-3 gap-2 mb-6">
+                <button type="button" id="tab-add" onclick="switchAdminTab('add')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-gold-500 text-navy-950 transition">
+                    <i class="fa-solid fa-plus ml-1"></i> إضافة محتوى
+                </button>
+                <button type="button" id="tab-backup" onclick="switchAdminTab('backup')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-medium bg-navy-800 text-cream-200 border border-navy-600 transition">
+                    <i class="fa-solid fa-file-code ml-1"></i> JSON مشاركة
+                </button>
+                <button type="button" id="tab-pin" onclick="switchAdminTab('pin')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-medium bg-navy-800 text-cream-200 border border-navy-600 transition">
+                    <i class="fa-solid fa-key ml-1"></i> تغيير الرمز
+                </button>
+            </div>
+
+            <!-- Tab 1: Add Content Form -->
+            <form id="add-form" onsubmit="addCatalogItem(event)" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="item-type" class="block text-xs text-cream-200 mb-1.5">النوع *</label>
+                        <select id="item-type" onchange="toggleSubtype()" class="w-full px-4 py-3 rounded-xl bg-navy-800 border border-navy-600 text-cream-50 focus:border-gold-400 focus:outline-none text-sm">
+                            <option value="novel">رواية (Google Drive PDF / Doc)</option>
+                            <option value="media">مقطع (Google Drive صوت/فيديو أو رابط مباشر)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="item-author" class="block text-xs text-cream-200 mb-1.5">الكاتب / الراوي</label>
+                        <input id="item-author" type="text" placeholder="مثال: مؤلف الرواية" class="w-full px-4 py-3 rounded-xl bg-navy-800 border border-navy-600 text-cream-50 focus:border-gold-400 focus:outline-none text-sm">
+                    </div>
+                </div>
+
+                <div id="media-subtype-wrap" class="hidden">
+                    <label for="item-subtype" class="block text-xs text-cream-200 mb-1.5">تصنيف المقطع</label>
+                    <select id="item-subtype" class="w-full px-4 py-3 rounded-xl bg-navy-800 border border-navy-600 text-cream-50 focus:border-gold-400 focus:outline-none text-sm">
+                        <option value="audio">مقطع صوتي</option>
+                        <option value="video">مقطع فيديو</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="item-title" class="block text-xs text-cream-200 mb-1.5">العنوان *</label>
+                    <input id="item-title" type="text" required placeholder="مثال: حين توقفت عن الالتفات — نسخة PDF" class="w-full px-4 py-3 rounded-xl bg-navy-800 border border-navy-600 text-cream-50 focus:border-gold-400 focus:outline-none text-sm">
+                </div>
+
+                <div>
+                    <label for="item-summary" class="block text-xs text-cream-200 mb-1.5">ملخص قصير *</label>
+                    <textarea id="item-summary" rows="2" required placeholder="نبذة مختصرة تظهر للزوار في البطاقة..." class="w-full px-4 py-3 rounded-xl bg-navy-800 border border-navy-600 text-cream-50 focus:border-gold-400 focus:outline-none text-sm"></textarea>
+                </div>
+
+                <!-- Smart Google Drive Link / ID Input -->
+                <div class="p-4 rounded-2xl bg-navy-800/75 border border-gold-500/25 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="item-drive-input" class="text-xs font-bold text-gold-300 flex items-center gap-1.5">
+                            <i class="fa-brands fa-google-drive"></i>
+                            <span>رابط Google Drive أو معرّف الملف (File ID) *</span>
+                        </label>
+                        <span id="drive-status-pill" class="text-[11px] px-2.5 py-0.5 rounded-full bg-navy-900 text-cream-300/70 border border-navy-700">
+                            بانتظار الرابط
+                        </span>
+                    </div>
+                    <input
+                        id="item-drive-input"
+                        type="text"
+                        required
+                        oninput="previewDriveParser()"
+                        placeholder="https://drive.google.com/file/d/FILE_ID/view?usp=sharing أو FILE_ID"
+                        class="w-full px-4 py-3 rounded-xl bg-navy-950 border border-navy-600 text-cream-50 focus:border-gold-400 focus:outline-none text-xs sm:text-sm font-mono"
+                    >
+                    <div id="drive-parsed-box" class="hidden text-[11px] text-cream-200/80 bg-navy-950/80 rounded-xl p-3 border border-emerald-500/25 space-y-1">
+                        <div><span class="text-emerald-300 font-bold">معرّف الملف:</span> <span id="parsed-file-id" class="font-mono text-cream-50"></span></div>
+                        <div class="truncate"><span class="text-gold-300 font-bold">رابط المعاينة:</span> <span id="parsed-preview-url" class="font-mono text-cream-200"></span></div>
+                        <div class="truncate"><span class="text-gold-300 font-bold">رابط التحميل:</span> <span id="parsed-download-url" class="font-mono text-cream-200"></span></div>
+                    </div>
+                    <p class="text-[11px] text-cream-300/65 leading-relaxed">
+                        تأكد أن مشاركة الملف في Drive مضبوطة على <strong>«أي شخص لديه الرابط يمكنه العرض»</strong>. للمقاطع يمكنك أيضاً إدخال رابط مباشر (MP3 / MP4).
+                    </p>
+                </div>
+
+                <div>
+                    <label for="item-cover" class="block text-xs text-cream-200 mb-1.5">رابط صورة غلاف (اختياري)</label>
+                    <input id="item-cover" type="url" placeholder="https://..." class="w-full px-4 py-3 rounded-xl bg-navy-800 border border-navy-600 text-cream-50 focus:border-gold-400 focus:outline-none text-sm">
+                </div>
+
+                <div class="pt-2 flex gap-3">
+                    <button type="submit" class="flex-1 py-3.5 rounded-xl bg-gradient-to-r from-gold-500 to-gold-400 hover:from-gold-400 hover:to-gold-300 text-navy-950 font-bold transition shadow-lg">
+                        <i class="fa-solid fa-check ml-1.5"></i> نشر في القائمة
+                    </button>
+                    <button type="button" onclick="closeModal('admin-modal')" class="px-5 py-3.5 rounded-xl bg-navy-800 hover:bg-navy-700 text-cream-200 text-sm transition">
+                        إلغاء
+                    </button>
+                </div>
+            </form>
+
+            <!-- Tab 2: JSON Export / Import Backup -->
+            <div id="backup-panel" class="hidden space-y-4">
+                <div class="p-4 rounded-2xl bg-navy-800/70 border border-gold-500/20 text-xs text-cream-200 leading-relaxed">
+                    بما أن المنصة تعمل بدون خادم خلفي، يمكنك <strong>تصدير JSON</strong> لمشاركة القائمة المضافة بين أجهزتك أو إرفاقها في التحديث القادم، و<strong>استيراد JSON</strong> لاستعادة قائمة محفوظة.
+                </div>
+
+                <div class="flex flex-wrap gap-3">
+                    <button type="button" onclick="exportJsonBackup()" class="px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-xs sm:text-sm transition">
+                        <i class="fa-solid fa-download ml-1.5"></i> تحميل ملف JSON
+                    </button>
+                    <button type="button" onclick="copyJsonToClipboard()" class="px-4 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-gold-500/30 text-gold-300 font-bold text-xs sm:text-sm transition">
+                        <i class="fa-regular fa-copy ml-1.5"></i> نسخ JSON
+                    </button>
+                    <label class="px-4 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-navy-600 text-cream-200 text-xs sm:text-sm cursor-pointer transition">
+                        <i class="fa-solid fa-upload ml-1.5 text-gold-400"></i> رفع ملف JSON
+                        <input type="file" accept=".json,application/json" onchange="importJsonFile(event)" class="hidden">
+                    </label>
+                </div>
+
+                <div>
+                    <label for="json-textarea" class="block text-xs text-cream-200 mb-1.5">محتوى النسخة الاحتياطية (JSON)</label>
+                    <textarea id="json-textarea" rows="8" dir="ltr" class="w-full p-3.5 rounded-xl bg-navy-950 border border-navy-600 text-cream-100 font-mono text-xs focus:border-gold-400 focus:outline-none"></textarea>
+                </div>
+
+                <button type="button" onclick="importJsonText()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition">
+                    استيراد وحفظ القائمة من النص
+                </button>
+            </div>
+
+            <!-- Tab 3: Change PIN -->
+            <form id="pin-panel" onsubmit="changePin(event)" class="hidden space-y-4">
+                <div class="p-4 rounded-2xl bg-navy-800/70 border border-gold-500/20 text-xs text-cream-200 leading-relaxed">
+                    غيّر رمز المشرف السري لحماية زر «إضافة محتوى» وحذف العناصر في هذا المتصفح.
+                </div>
+                <div>
+                    <label for="new-pin-input" class="block text-xs text-cream-200 mb-1.5">الرمز الجديد (4 خانات فأكثر)</label>
+                    <input id="new-pin-input" type="password" minlength="4" required placeholder="أدخل الرمز الجديد" class="w-full px-4 py-3.5 rounded-xl bg-navy-800 border border-navy-600 text-cream-50 focus:border-gold-400 focus:outline-none text-sm">
+                </div>
+                <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-gold-500 to-gold-400 text-navy-950 font-bold transition">
+                    حفظ الرمز السري الجديد
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 3: Reader / Media Player -->
+    <div id="viewer-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-2 sm:p-6">
+        <div id="viewer-shell" class="w-full max-w-5xl h-[92vh] flex flex-col rounded-3xl overflow-hidden shadow-2xl border border-gold-500/30 bg-navy-900 animate-fade-up">
+            <!-- Viewer Header -->
+            <div class="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 bg-navy-950 border-b border-gold-500/20 shrink-0">
+                <div class="min-w-0">
+                    <h2 id="viewer-title" class="text-base sm:text-lg font-bold text-cream-50 truncate">العنوان</h2>
+                    <p id="viewer-subtitle" class="text-xs text-gold-300/80 truncate">الكاتب</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="toggleViewerFullscreen()" class="px-3 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 border border-navy-600 text-cream-200 text-xs flex items-center gap-1.5 transition" title="ملء الشاشة">
+                        <i id="fullscreen-icon" class="fa-solid fa-expand"></i>
+                        <span class="hidden sm:inline">ملء الشاشة</span>
+                    </button>
+                    <a id="viewer-download" href="#" target="_blank" rel="noopener" class="hidden px-3 py-2 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-500/30 text-gold-300 text-xs font-bold items-center gap-1.5 transition">
+                        <i class="fa-solid fa-download"></i>
+                        <span class="hidden sm:inline">تحميل</span>
+                    </a>
+                    <a id="viewer-external" href="#" target="_blank" rel="noopener" class="hidden px-3 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 border border-gold-500/25 text-cream-200 text-xs items-center gap-1.5 transition">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                        <span class="hidden md:inline">فتح في Drive</span>
+                    </a>
+                    <button type="button" onclick="closeViewer()" class="w-9 h-9 rounded-xl bg-navy-800 hover:bg-navy-700 text-cream-200 flex items-center justify-center transition">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mode Tabs for novels that have both full text and Drive preview -->
+            <div id="viewer-mode-bar" class="hidden px-4 sm:px-6 py-2.5 bg-navy-900 border-b border-navy-700/80 items-center gap-2 shrink-0">
+                <button type="button" id="mode-text-btn" onclick="switchViewerMode('text')" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-gold-500 text-navy-950 transition">
+                    <i class="fa-solid fa-book-open ml-1"></i> القارئ النصي الكامل
+                </button>
+                <button type="button" id="mode-drive-btn" onclick="switchViewerMode('drive')" class="px-4 py-1.5 rounded-xl text-xs font-medium bg-navy-800 text-cream-200 border border-navy-600 transition">
+                    <i class="fa-brands fa-google-drive ml-1 text-gold-400"></i> معاينة Google Drive
+                </button>
+            </div>
+
+            <!-- Viewer Body -->
+            <div id="viewer-body" class="flex-1 overflow-y-auto p-4 sm:p-7 bg-navy-900"></div>
+        </div>
+    </div>
+
+    <!-- Modal 4: Delete Confirmation -->
+    <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="w-full max-w-sm bg-navy-900 border border-red-500/35 rounded-3xl p-6 text-center shadow-2xl animate-fade-up">
+            <div class="w-12 h-12 mx-auto mb-4 rounded-2xl bg-red-500/15 text-red-400 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <h2 class="text-lg font-bold text-cream-50 mb-2">تأكيد الحذف</h2>
+            <p class="text-xs text-cream-300/80 mb-6">هل تريد حذف هذا العنصر من القائمة المحلية؟</p>
+            <div class="flex gap-3">
+                <button type="button" onclick="confirmDelete()" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-sm transition">
+                    حذف
+                </button>
+                <button type="button" onclick="closeModal('delete-modal')" class="flex-1 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 text-cream-200 text-sm transition">
+                    إلغاء
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEYS = {
+            items: 'rawaq_drive_catalog_v1',
+            pin: 'rawaq_admin_pin_v1'
+        };
+
+        const COVER_IMAGE = 'https://lh3.googleusercontent.com/gg/AATV_T5FJycgdpIFsLMGHdeiw6Ue4FYyNCWgvPIgnhR4BnGSpbUl2ZpiO8Xh1qdGpZZmswA7EonLN-OI4Pu_LVc8WwOal9b5aOQnkoUJIykGmlHX0SSsVec72XF3RKmzUPziQ0wndTVXJA5pf-0VCfczZ1A_1XMG-8DDh1mWJ-iYKkVd_UVFvPr9z1cBqOZ7A2Z6DshmG8m-irwmapTzy-S8fHH61_gIeo4ysgSoM0VM5diU-8KUYWgCFXAezgbfS0xlhlkzEu5RNelIkTpboHH19ES4fwvWDeDgB00W8DWoZkhxeuDfzyMewk9FGZmYrdYaczHIMRnzG7OZr9050fqpdIEN=s0';
+
+        const DEFAULT_ITEMS = [
+            {
+                id: 'heen-tawaqaft-main',
+                isDefault: true,
+                type: 'novel',
+                title: 'حين توقفت عن الالتفات',
+                author: 'مؤلف الرواية',
+                summary: 'رواية عن الإنسان الذي عاش طويلاً في عيون الآخرين — نص كامل داخل الموقع مع دعم معاينة Google Drive.',
+                driveId: '1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms',
+                previewUrl: 'https://drive.google.com/file/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/preview',
+                downloadUrl: 'https://drive.google.com/uc?export=download&id=1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms',
+                coverUrl: COVER_IMAGE,
+                createdAt: 1700000000003,
+                fullText: `ليس كل من يبتسم سعيداً، وليس كل من يصمت ضعيفاً. أحياناً يكون أكبر صراع يخوضه الإنسان هو ذلك الذي لا يراه أحد؛ صراعه مع الصورة التي رسمها الآخرون عنه، حتى نسي صورته الحقيقية.
+
+## الفصل الأول: ثوب لم يكن مجرد ثوب
+لم أكن أتوقع أن قطعة قماش ستصبح يوماً من الأيام شاهداً على واحدة من أكثر مراحل حياتي إيلاماً. كان زواج صديقي سلطان، وكنت قد اشتريت ثوباً جديداً بلون سكري. وقفت أمام المرآة طويلاً، ثم سمعت صوت أحد الأصدقاء: «وش هالثوب؟ شايف نفسك العريس؟» ضحك الجميع، وضحكت معهم، لكن شيئاً داخلي انكسر في تلك اللحظة.
+
+## الفصل الثاني: محكمة داخل رأسي
+مرت الأيام لكن الموقف لم يمر. كنت أعيد تفاصيله قبل النوم وأحاكم نفسي في محكمة لا تغلق أبوابها. وفي النادي الرياضي ألّفت حواراً ساخراً في رأسي لرجل عضلات كان يحتاج فقط أن يسألني عن تمرين الظهر.
+
+## الفصل الثالث: حياة على مقاس الآخرين
+تركت أشياء كثيرة من نفسي في آخر الدولاب؛ أصمت خوفاً من الخطأ، وأتراجع عن الصور، وأختار ملابسي وأنا أتخيل تعليق الناس.
+
+## الفصل الرابع: أول مواجهة
+في عزيمة الجمعة ارتديت الثوب السكري مرة أخرى. سمعت تعليقاً خفيفاً وابتسمت، ولم أحمل الموقف معي إلى البيت.
+
+## الفصل الخامس: حلم خلف الخوف
+افتتحت بسطة صغيرة للقهوة. سألني نواف: مين من هالناس بيدفع فواتيري؟ وقال أبي: شغل يدك ما يعيبك.
+
+## الفصل السادس: المرايا لا تقول الحقيقة
+أطلب من نفسي الكمال وأعذر الآخرين. الخطأ لا يجعلني فاشلاً، ويكفي أن أكون إنساناً يحاول.
+
+## الفصل السابع: الصوت الذي ورثته
+«وش بيقولون الناس؟» جملة قديمة ورثناها بدافع الخوف والحماية، لكننا نملك اليوم اختيار ما نصدقه.
+
+## الفصل الثامن: لا يمكنك إرضاء الجميع
+قول «لا» لا يجعلني إنساناً سيئاً، ووضع الحدود احترام للذات.
+
+## الفصل التاسع: العودة إلى المكان نفسه
+في زواج أخي سلطان ارتديت الثوب السكري بثقة، ولم ألتفت لمن يضحك، بل مددت يدي لفتى متردد عند الباب.
+
+## الفصل العاشر: حين توقفت عن الالتفات
+الانتصار الحقيقي أن تعرف قيمتك، وتحترم نفسك، وتعيش حياتك دون أن تجعل عيون الآخرين سجناً لك. لم أكن بحاجة إلى أن يتوقف الناس عن النظر إليّ؛ كنت بحاجة فقط إلى أن أتوقف عن الالتفات.`
+            },
+            {
+                id: 'sample-audio-clip',
+                isDefault: true,
+                type: 'media',
+                mediaSubtype: 'audio',
+                title: 'تأمل صوتي: مساحة هادئة قبل النوم',
+                author: 'إلقاء رواق السكون',
+                summary: 'مقطع صوتي تجريبي يوضح تشغيل المقاطع المخزنة في Google Drive أو الروابط المباشرة داخل المشغل.',
+                driveId: '',
+                previewUrl: '',
+                mediaUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
+                downloadUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
+                coverUrl: 'https://placehold.co/800x500/162230/d4b270?text=مقطع+صوتي',
+                createdAt: 1700000000002
+            },
+            {
+                id: 'sample-video-clip',
+                isDefault: true,
+                type: 'media',
+                mediaSubtype: 'video',
+                title: 'ومضة مرئية: التحرر من أحكام الآخرين',
+                author: 'تحرير المنصة',
+                summary: 'مقطع مرئي قصير يوضح واجهة المشغل المدمجة مع أزرار التحميل وملء الشاشة.',
+                driveId: '',
+                previewUrl: '',
+                mediaUrl: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
+                downloadUrl: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
+                coverUrl: 'https://placehold.co/800x500/101a28/e8d09e?text=مقطع+مرئي',
+                createdAt: 1700000000001
+            }
+        ];
+
+        // State
+        let catalog = [];
+        let currentFilter = 'all';
+        let isAdmin = false;
+        let adminPin = '1234';
+        let pendingDeleteId = null;
+        let activeViewerItem = null;
+        let activeViewerMode = 'drive';
+
+        // Smart Google Drive parser
+        function parseGoogleDriveInput(rawInput) {
+            const input = (rawInput || '').trim();
+            if (!input) return null;
+
+            // Match /file/d/<ID>, /d/<ID>, ?id=<ID>, or raw File ID
+            const patterns = [
+                /drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]{10,})/,
+                /drive\.google\.com\/open\?id=([a-zA-Z0-9_-]{10,})/,
+                /drive\.google\.com\/uc\?.*id=([a-zA-Z0-9_-]{10,})/,
+                /docs\.google\.com\/document\/d\/([a-zA-Z0-9_-]{10,})/,
+                /^([a-zA-Z0-9_-]{20,})$/
+            ];
+
+            for (const pattern of patterns) {
+                const match = input.match(pattern);
+                if (match && match[1]) {
+                    const fileId = match[1];
+                    const isDoc = input.includes('docs.google.com/document/d/');
+                    const previewUrl = isDoc
+                        ? `https://docs.google.com/document/d/${fileId}/preview`
+                        : `https://drive.google.com/file/d/${fileId}/preview`;
+                    const downloadUrl = isDoc
+                        ? `https://docs.google.com/document/d/${fileId}/export?format=pdf`
+                        : `https://drive.google.com/uc?export=download&id=${fileId}`;
+                    return { fileId, previewUrl, downloadUrl, isDrive: true };
+                }
+            }
+
+            // Fallback to direct media/URL
+            try {
+                const url = new URL(input);
+                if (url.protocol === 'https:' || url.protocol === 'http:') {
+                    return {
+                        fileId: '',
+                        previewUrl: url.href,
+                        downloadUrl: url.href,
+                        isDrive: false
+                    };
+                }
+            } catch (_) {
+                return null;
+            }
+            return null;
+        }
+
+        function previewDriveParser() {
+            const raw = document.getElementById('item-drive-input').value;
+            const pill = document.getElementById('drive-status-pill');
+            const box = document.getElementById('drive-parsed-box');
+            const parsed = parseGoogleDriveInput(raw);
+
+            if (!raw.trim()) {
+                pill.textContent = 'بانتظار الرابط';
+                pill.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-navy-900 text-cream-300/70 border border-navy-700';
+                box.classList.add('hidden');
+                return;
+            }
+
+            if (!parsed) {
+                pill.textContent = 'صيغة غير معروفة';
+                pill.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-red-950/80 text-red-300 border border-red-500/30';
+                box.classList.add('hidden');
+                return;
+            }
+
+            pill.textContent = parsed.isDrive ? 'تم التعرف على Drive' : 'رابط مباشر';
+            pill.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30';
+            document.getElementById('parsed-file-id').textContent = parsed.fileId || 'رابط خارجي مباشر';
+            document.getElementById('parsed-preview-url').textContent = parsed.previewUrl;
+            document.getElementById('parsed-download-url').textContent = parsed.downloadUrl;
+            box.classList.remove('hidden');
+        }
+
+        // Storage helpers
+        function loadState() {
+            try {
+                const savedPin = localStorage.getItem(STORAGE_KEYS.pin);
+                if (savedPin && savedPin.length >= 4) adminPin = savedPin;
+
+                const savedCatalog = localStorage.getItem(STORAGE_KEYS.items);
+                if (savedCatalog) {
+                    const parsed = JSON.parse(savedCatalog);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        catalog = parsed;
+                        return;
+                    }
+                }
+            } catch (err) {
+                console.error('Storage load error:', err);
+            }
+            catalog = [...DEFAULT_ITEMS];
+            saveCatalog();
+        }
+
+        function saveCatalog() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.items, JSON.stringify(catalog));
+            } catch (err) {
+                showToast('تعذر حفظ التغييرات في المتصفح', 'error');
+            }
+        }
+
+        // Toast
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            const style = type === 'error'
+                ? 'bg-red-950/95 border-red-500/40 text-red-100'
+                : 'bg-navy-800/95 border-gold-500/40 text-cream-50';
+            const icon = type === 'error' ? 'fa-circle-exclamation text-red-400' : 'fa-circle-check text-gold-400';
+
+            el.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl border shadow-xl text-sm animate-fade-up ${style}`;
+            el.innerHTML = `<i class="fa-solid ${icon}"></i><span>${escapeHtml(message)}</span>`;
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 3500);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // Modals
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        // Filtering & Rendering
+        function setFilter(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach((btn) => {
+                const active = btn.dataset.filter === filter;
+                btn.className = active
+                    ? 'filter-btn px-5 py-2.5 rounded-xl text-sm font-bold bg-gold-500 text-navy-950 shadow-md transition shrink-0'
+                    : 'filter-btn px-5 py-2.5 rounded-xl text-sm font-medium bg-navy-800 text-cream-200 border border-navy-600 hover:border-gold-500/40 transition shrink-0';
+            });
+            renderCatalog();
+        }
+
+        function renderCatalog() {
+            const grid = document.getElementById('catalog-grid');
+            const emptyState = document.getElementById('empty-state');
+            const countEl = document.getElementById('catalog-count');
+            const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+
+            const list = catalog
+                .filter((item) => {
+                    const matchType = currentFilter === 'all' || item.type === currentFilter;
+                    const matchQuery = !q ||
+                        (item.title || '').toLowerCase().includes(q) ||
+                        (item.author || '').toLowerCase().includes(q) ||
+                        (item.summary || '').toLowerCase().includes(q);
+                    return matchType && matchQuery;
+                })
+                .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+            countEl.innerHTML = `<i class="fa-solid fa-layer-group text-gold-400"></i><span>عدد العناصر: ${list.length}</span>`;
+
+            if (list.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            grid.innerHTML = list.map((item) => {
+                const isNovel = item.type === 'novel';
+                const badgeText = isNovel ? 'رواية' : (item.mediaSubtype === 'video' ? 'مقطع فيديو' : 'مقطع صوتي');
+                const badgeIcon = isNovel ? 'fa-book-open' : (item.mediaSubtype === 'video' ? 'fa-circle-play' : 'fa-headphones');
+                const ctaLabel = isNovel ? 'قراءة داخل الموقع' : 'تشغيل المقطع';
+                const fallbackCover = isNovel
+                    ? 'https://placehold.co/800x500/162230/d4b270?text=رواية'
+                    : 'https://placehold.co/800x500/101a28/d4b270?text=مقطع';
+
+                const deleteBtn = (isAdmin && !item.isDefault)
+                    ? `<button type="button" onclick="askDelete('${item.id}')" class="px-3 py-2.5 rounded-xl bg-red-950/60 hover:bg-red-800/80 border border-red-500/30 text-red-300 text-xs transition" title="حذف"><i class="fa-solid fa-trash-can"></i></button>`
+                    : '';
+
+                const sourceTag = item.driveId
+                    ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-navy-900 border border-gold-500/25 text-gold-300 text-[11px]"><i class="fa-brands fa-google-drive"></i> Drive</span>`
+                    : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-navy-900 border border-navy-700 text-cream-300 text-[11px]"><i class="fa-solid fa-link"></i> رابط</span>`;
+
+                return `
+                    <article class="card-surface rounded-3xl overflow-hidden flex flex-col">
+                        <div class="relative h-52 bg-navy-800 overflow-hidden cursor-pointer" onclick="openViewer('${item.id}')">
+                            <img src="${escapeHtml(item.coverUrl || fallbackCover)}" alt="${escapeHtml(item.title)}" onerror="this.src='${fallbackCover}'" class="w-full h-full object-cover transition duration-500 hover:scale-105">
+                            <div class="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/20 to-transparent"></div>
+                            <span class="absolute top-4 right-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-navy-950/85 border border-gold-500/35 text-gold-300 text-xs font-medium">
+                                <i class="fa-solid ${badgeIcon}"></i>
+                                ${badgeText}
+                            </span>
+                        </div>
+                        <div class="p-5 flex-1 flex flex-col">
+                            <h3 class="text-lg font-bold text-cream-50 mb-1.5 line-clamp-1">${escapeHtml(item.title)}</h3>
+                            <div class="flex flex-wrap items-center gap-2 mb-3">
+                                ${item.author ? `<span class="text-xs text-gold-300/85"><i class="fa-solid fa-pen-nib ml-1 text-[10px]"></i>${escapeHtml(item.author)}</span>` : ''}
+                                ${sourceTag}
+                            </div>
+                            <p class="text-sm text-cream-200/75 leading-relaxed line-clamp-3 mb-5 flex-1">${escapeHtml(item.summary || '')}</p>
+                            <div class="flex items-center gap-2 pt-3 border-t border-navy-700/80">
+                                <button type="button" onclick="openViewer('${item.id}')" class="flex-1 py-2.5 rounded-xl bg-gold-500/15 hover:bg-gold-500 text-gold-300 hover:text-navy-950 border border-gold-500/30 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+                                    <i class="fa-solid ${badgeIcon}"></i>
+                                    <span>${ctaLabel}</span>
+                                </button>
+                                ${deleteBtn}
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // Admin Gate
+        function handleAddClick() {
+            if (isAdmin) {
+                syncJsonTextarea();
+                openModal('admin-modal');
+                return;
+            }
+            document.getElementById('pin-input').value = '';
+            document.getElementById('pin-error').classList.add('hidden');
+            openModal('pin-modal');
+        }
+
+        function verifyPin(e) {
+            e.preventDefault();
+            const entered = document.getElementById('pin-input').value.trim();
+            if (entered !== adminPin) {
+                document.getElementById('pin-error').classList.remove('hidden');
+                return;
+            }
+            isAdmin = true;
+            closeModal('pin-modal');
+            document.getElementById('admin-badge').classList.remove('hidden');
+            document.getElementById('admin-badge').classList.add('flex');
+            document.getElementById('logout-btn').classList.remove('hidden');
+            document.getElementById('logout-btn').classList.add('flex');
+            document.getElementById('add-btn-icon').className = 'fa-solid fa-plus';
+            renderCatalog();
+            syncJsonTextarea();
+            openModal('admin-modal');
+            showToast('تم فتح صلاحيات المشرف');
+        }
+
+        function logoutAdmin() {
+            isAdmin = false;
+            document.getElementById('admin-badge').classList.add('hidden');
+            document.getElementById('admin-badge').classList.remove('flex');
+            document.getElementById('logout-btn').classList.add('hidden');
+            document.getElementById('logout-btn').classList.remove('flex');
+            document.getElementById('add-btn-icon').className = 'fa-solid fa-lock';
+            closeModal('admin-modal');
+            renderCatalog();
+            showToast('تم إغلاق وضع المشرف');
+        }
+
+        function switchAdminTab(tab) {
+            const tabs = {
+                add: { btn: 'tab-add', panel: 'add-form' },
+                backup: { btn: 'tab-backup', panel: 'backup-panel' },
+                pin: { btn: 'tab-pin', panel: 'pin-panel' }
+            };
+            Object.entries(tabs).forEach(([key, cfg]) => {
+                const isActive = key === tab;
+                document.getElementById(cfg.btn).className = isActive
+                    ? 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-gold-500 text-navy-950 transition'
+                    : 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-medium bg-navy-800 text-cream-200 border border-navy-600 transition';
+                document.getElementById(cfg.panel).classList.toggle('hidden', !isActive);
+            });
+            if (tab === 'backup') syncJsonTextarea();
+        }
+
+        function toggleSubtype() {
+            const isMedia = document.getElementById('item-type').value === 'media';
+            document.getElementById('media-subtype-wrap').classList.toggle('hidden', !isMedia);
+        }
+
+        function addCatalogItem(e) {
+            e.preventDefault();
+            if (!isAdmin) {
+                showToast('يجب إدخال رمز المشرف أولاً', 'error');
+                return;
+            }
+
+            const rawDrive = document.getElementById('item-drive-input').value;
+            const parsed = parseGoogleDriveInput(rawDrive);
+            if (!parsed) {
+                showToast('يرجى إدخال رابط Google Drive صحيح أو معرّف ملف أو رابط مباشر', 'error');
+                return;
+            }
+
+            const type = document.getElementById('item-type').value;
+            const newItem = {
+                id: 'item-' + Date.now(),
+                isDefault: false,
+                type,
+                mediaSubtype: type === 'media' ? document.getElementById('item-subtype').value : undefined,
+                title: document.getElementById('item-title').value.trim(),
+                author: document.getElementById('item-author').value.trim() || 'مؤلف غير محدد',
+                summary: document.getElementById('item-summary').value.trim(),
+                driveId: parsed.fileId,
+                previewUrl: parsed.previewUrl,
+                mediaUrl: parsed.previewUrl,
+                downloadUrl: parsed.downloadUrl,
+                coverUrl: document.getElementById('item-cover').value.trim() || '',
+                createdAt: Date.now()
+            };
+
+            catalog.unshift(newItem);
+            saveCatalog();
+            renderCatalog();
+            syncJsonTextarea();
+
+            document.getElementById('add-form').reset();
+            document.getElementById('drive-parsed-box').classList.add('hidden');
+            previewDriveParser();
+            toggleSubtype();
+            closeModal('admin-modal');
+            showToast('تمت إضافة العنصر إلى القائمة');
+        }
+
+        function changePin(e) {
+            e.preventDefault();
+            if (!isAdmin) return;
+            const nextPin = document.getElementById('new-pin-input').value.trim();
+            if (nextPin.length < 4) return;
+            adminPin = nextPin;
+            localStorage.setItem(STORAGE_KEYS.pin, adminPin);
+            document.getElementById('new-pin-input').value = '';
+            showToast('تم تحديث رمز المشرف');
+        }
+
+        // Delete
+        function askDelete(id) {
+            if (!isAdmin) return;
+            pendingDeleteId = id;
+            openModal('delete-modal');
+        }
+
+        function confirmDelete() {
+            if (!pendingDeleteId || !isAdmin) return;
+            catalog = catalog.filter((item) => item.id !== pendingDeleteId);
+            saveCatalog();
+            pendingDeleteId = null;
+            closeModal('delete-modal');
+            renderCatalog();
+            syncJsonTextarea();
+            showToast('تم حذف العنصر');
+        }
+
+        function resetDemoCatalog() {
+            catalog = [...DEFAULT_ITEMS];
+            saveCatalog();
+            renderCatalog();
+            syncJsonTextarea();
+            showToast('تمت استعادة القائمة الافتراضية');
+        }
+
+        // JSON Export / Import
+        function syncJsonTextarea() {
+            const exportable = catalog.map(({ fullText, ...rest }) => rest);
+            document.getElementById('json-textarea').value = JSON.stringify(exportable, null, 2);
+        }
+
+        function exportJsonBackup() {
+            syncJsonTextarea();
+            const blob = new Blob([document.getElementById('json-textarea').value], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'rawaq-catalog-backup.json';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 2000);
+            showToast('تم تنزيل ملف النسخة الاحتياطية JSON');
+        }
+
+        function copyJsonToClipboard() {
+            const textarea = document.getElementById('json-textarea');
+            textarea.select();
+            document.execCommand('copy');
+            showToast('تم نسخ JSON إلى الحافظة');
+        }
+
+        function importJsonFile(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                document.getElementById('json-textarea').value = String(reader.result || '');
+                importJsonText();
+            };
+            reader.readAsText(file);
+        }
+
+        function importJsonText() {
+            if (!isAdmin) return;
+            try {
+                const parsed = JSON.parse(document.getElementById('json-textarea').value);
+                if (!Array.isArray(parsed) || parsed.length === 0) {
+                    throw new Error('يجب أن يحتوي ملف JSON على مصفوفة عناصر.');
+                }
+                catalog = parsed.map((item, idx) => {
+                    const defaultMatch = DEFAULT_ITEMS.find((d) => d.id === item.id);
+                    return {
+                        id: item.id || ('imported-' + Date.now() + '-' + idx),
+                        isDefault: Boolean(item.isDefault),
+                        type: item.type === 'media' ? 'media' : 'novel',
+                        mediaSubtype: item.mediaSubtype === 'video' ? 'video' : 'audio',
+                        title: item.title || 'بدون عنوان',
+                        author: item.author || '',
+                        summary: item.summary || '',
+                        driveId: item.driveId || '',
+                        previewUrl: item.previewUrl || item.mediaUrl || '',
+                        mediaUrl: item.mediaUrl || item.previewUrl || '',
+                        downloadUrl: item.downloadUrl || item.previewUrl || '',
+                        coverUrl: item.coverUrl || '',
+                        createdAt: item.createdAt || (Date.now() - idx),
+                        fullText: item.fullText || (defaultMatch ? defaultMatch.fullText : '')
+                    };
+                });
+                saveCatalog();
+                renderCatalog();
+                closeModal('admin-modal');
+                showToast('تم استيراد القائمة بنجاح');
+            } catch (err) {
+                showToast(err.message || 'صيغة JSON غير صالحة', 'error');
+            }
+        }
+
+        // Viewer / Reader
+        function openViewer(id) {
+            const item = catalog.find((x) => x.id === id);
+            if (!item) return;
+
+            activeViewerItem = item;
+            document.getElementById('viewer-title').textContent = item.title;
+            document.getElementById('viewer-subtitle').textContent = item.author || '';
+
+            const dlBtn = document.getElementById('viewer-download');
+            const extBtn = document.getElementById('viewer-external');
+
+            if (item.downloadUrl) {
+                dlBtn.href = item.downloadUrl;
+                dlBtn.classList.remove('hidden');
+                dlBtn.classList.add('flex');
+            } else {
+                dlBtn.classList.add('hidden');
+                dlBtn.classList.remove('flex');
+            }
+
+            const externalTarget = item.driveId
+                ? `https://drive.google.com/file/d/${item.driveId}/view`
+                : (item.previewUrl || item.mediaUrl || '');
+
+            if (externalTarget) {
+                extBtn.href = externalTarget;
+                extBtn.classList.remove('hidden');
+                extBtn.classList.add('flex');
+            } else {
+                extBtn.classList.add('hidden');
+                extBtn.classList.remove('flex');
+            }
+
+            const modeBar = document.getElementById('viewer-mode-bar');
+            if (item.type === 'novel' && item.fullText) {
+                modeBar.classList.remove('hidden');
+                modeBar.classList.add('flex');
+                switchViewerMode('text');
+            } else {
+                modeBar.classList.add('hidden');
+                modeBar.classList.remove('flex');
+                switchViewerMode('drive');
+            }
+
+            openModal('viewer-modal');
+        }
+
+        function switchViewerMode(mode) {
+            activeViewerMode = mode;
+            const item = activeViewerItem;
+            if (!item) return;
+
+            const body = document.getElementById('viewer-body');
+            const textBtn = document.getElementById('mode-text-btn');
+            const driveBtn = document.getElementById('mode-drive-btn');
+
+            if (item.type === 'novel' && item.fullText) {
+                textBtn.className = mode === 'text'
+                    ? 'px-4 py-1.5 rounded-xl text-xs font-bold bg-gold-500 text-navy-950 transition'
+                    : 'px-4 py-1.5 rounded-xl text-xs font-medium bg-navy-800 text-cream-200 border border-navy-600 transition';
+                driveBtn.className = mode === 'drive'
+                    ? 'px-4 py-1.5 rounded-xl text-xs font-bold bg-gold-500 text-navy-950 transition'
+                    : 'px-4 py-1.5 rounded-xl text-xs font-medium bg-navy-800 text-cream-200 border border-navy-600 transition';
+            }
+
+            if (item.type === 'novel' && mode === 'text' && item.fullText) {
+                const paragraphs = item.fullText.split('\n\n').map((block) => {
+                    const trimmed = block.trim();
+                    if (trimmed.startsWith('## ')) {
+                        return `<h3 class="text-xl font-bold text-[#5c4328] mt-7 mb-3 pb-2 border-b border-[#dfd7c8]">${escapeHtml(trimmed.slice(3))}</h3>`;
+                    }
+                    return `<p class="text-lg leading-9 text-[#26221e] mb-4 text-justify">${escapeHtml(trimmed)}</p>`;
+                }).join('');
+
+                body.innerHTML = `
+                    <article class="reader-paper max-w-3xl mx-auto rounded-2xl p-6 sm:p-10">
+                        <div class="text-center pb-6 mb-6 border-b border-[#dfd7c8]">
+                            <span class="text-xs text-[#8c6d46] font-sans">رواية</span>
+                            <h1 class="text-2xl sm:text-3xl font-bold text-[#2c241b] mt-1">${escapeHtml(item.title)}</h1>
+                            <p class="text-sm text-[#635547] mt-2 font-sans">${escapeHtml(item.author || '')}</p>
+                        </div>
+                        ${paragraphs}
+                    </article>
+                `;
+                return;
+            }
+
+            const src = item.previewUrl || item.mediaUrl || '';
+            if (item.type === 'media' && !item.driveId && item.mediaSubtype === 'audio') {
+                body.innerHTML = `
+                    <div class="max-w-xl mx-auto my-10 p-8 rounded-3xl bg-navy-800 border border-gold-500/25 text-center">
+                        <div class="w-20 h-20 mx-auto mb-5 rounded-full bg-gold-500/15 text-gold-400 flex items-center justify-center text-3xl">
+                            <i class="fa-solid fa-headphones"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-cream-50 mb-2">${escapeHtml(item.title)}</h3>
+                        <p class="text-xs text-cream-300/75 mb-6">${escapeHtml(item.summary || '')}</p>
+                        <audio controls class="w-full" src="${escapeHtml(src)}"></audio>
+                    </div>
+                `;
+                return;
+            }
+
+            if (item.type === 'media' && !item.driveId && item.mediaSubtype === 'video') {
+                body.innerHTML = `
+                    <div class="max-w-4xl mx-auto rounded-2xl overflow-hidden bg-black border border-gold-500/25">
+                        <video controls class="w-full max-h-[70vh]" src="${escapeHtml(src)}"></video>
+                    </div>
+                `;
+                return;
+            }
+
+            // Embedded Google Drive / Document Iframe
+            body.innerHTML = `
+                <div class="h-full flex flex-col gap-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-navy-950/70 border border-gold-500/20 text-xs text-cream-200/85">
+                        <span>
+                            <i class="fa-brands fa-google-drive text-gold-400 ml-1"></i>
+                            إذا لم يظهر الملف داخل الإطار (بسبب إعدادات الخصوصية في Drive)، استخدم زر «فتح في Drive» بالأعلى.
+                        </span>
+                    </div>
+                    <iframe
+                        src="${escapeHtml(src)}"
+                        class="w-full flex-1 rounded-2xl bg-white border border-gold-500/25"
+                        allow="autoplay; fullscreen"
+                        loading="lazy"
+                    ></iframe>
+                </div>
+            `;
+        }
+
+        function closeViewer() {
+            if (document.fullscreenElement) {
+                document.exitFullscreen().catch(() => {});
+            }
+            document.getElementById('viewer-body').innerHTML = '';
+            activeViewerItem = null;
+            closeModal('viewer-modal');
+        }
+
+        function toggleViewerFullscreen() {
+            const shell = document.getElementById('viewer-shell');
+            const icon = document.getElementById('fullscreen-icon');
+            if (!document.fullscreenElement) {
+                shell.requestFullscreen?.().then(() => {
+                    icon.className = 'fa-solid fa-compress';
+                }).catch(() => {
+                    showToast('تعذر تفعيل ملء الشاشة في هذا المتصفح', 'error');
+                });
+            } else {
+                document.exitFullscreen?.().then(() => {
+                    icon.className = 'fa-solid fa-expand';
+                }).catch(() => {});
+            }
+        }
+
+        // Init
+        loadState();
+        renderCatalog();
+        syncJsonTextarea();
+    </script>
+</body>
+</html>
